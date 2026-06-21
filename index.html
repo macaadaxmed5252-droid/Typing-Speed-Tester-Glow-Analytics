@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowType Pro // Ultimate Typing Arena</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // Nidaamka rasmiga ah ee Tailwind CDN uu ku garto Dark Mode-ka
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* Blinking Cursor Definition */
+        @keyframes blink { 50% { border-color: transparent; } }
+        .current-cursor {
+            border-left: 3px solid #22d3ee;
+            animation: blink 0.8s infinite;
+            padding-left: 1px;
+        }
+        .dark .current-cursor { border-left-color: #38bdf8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#090d16] dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 antialiased selection:bg-cyan-500/30">
+
+    <header class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-[#0d1424]/50 backdrop-blur-md px-6 py-4 sticky top-0 z-40 transition-colors duration-300">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="h-11 w-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-fuchsia-500 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.4)]">
+                    <i class="fa-solid fa-keyboard text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-fuchsia-500 dark:from-cyan-400 dark:to-fuchsia-400 font-mono">GLOWTYPE.PRO</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Test your limits, track your evolution</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-200/60 hover:bg-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-900 border border-slate-300 dark:border-slate-800 text-amber-500 dark:text-cyan-400 transition-all duration-300">
+                    <i id="theme-icon" class="fa-solid fa-sun text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto p-4 md:p-8 flex-grow flex flex-col gap-8 justify-center">
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+            <div class="bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden shadow-sm dark:shadow-none group hover:border-cyan-500/50 transition-all duration-300">
+                <div class="p-3 bg-cyan-500/10 rounded-xl text-cyan-500"><i class="fa-solid fa-clock text-xl"></i></div>
+                <div>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest font-bold">Waqtiga</p>
+                    <h3 id="timer-label" class="text-2xl font-black font-mono">30s</h3>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden shadow-sm dark:shadow-none group hover:border-fuchsia-500/50 transition-all duration-300">
+                <div class="p-3 bg-fuchsia-500/10 rounded-xl text-fuchsia-500"><i class="fa-solid fa-bolt text-xl"></i></div>
+                <div>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest font-bold">Live WPM</p>
+                    <h3 id="live-wpm" class="text-2xl font-black font-mono">0</h3>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden shadow-sm dark:shadow-none group hover:border-emerald-500/50 transition-all duration-300">
+                <div class="p-3 bg-emerald-500/10 rounded-xl text-emerald-500"><i class="fa-solid fa-bullseye text-xl"></i></div>
+                <div>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest font-bold">Saxnaanta</p>
+                    <h3 id="accuracy-label" class="text-2xl font-black font-mono">100%</h3>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden shadow-sm dark:shadow-none group hover:border-rose-500/50 transition-all duration-300">
+                <div class="p-3 bg-rose-500/10 rounded-xl text-rose-500"><i class="fa-solid fa-triangle-exclamation text-xl"></i></div>
+                <div>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest font-bold">Khalaad</p>
+                    <h3 id="errors-label" class="text-2xl font-black font-mono">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <input type="text" id="typing-input" class="absolute opacity-0 w-0 h-0 pointer-events-none" autocomplete="off">
+
+        <div id="typing-zone" class="bg-white dark:bg-[#0d1527] border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 min-h-[180px] flex flex-wrap items-center content-start gap-x-1 gap-y-3 cursor-text shadow-xl shadow-slate-200/50 dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 relative overflow-hidden">
+            
+            <div id="click-overlay" class="absolute inset-0 bg-white/95 dark:bg-[#0d1527]/95 rounded-3xl flex flex-col justify-center items-center gap-3 cursor-pointer transition-all duration-300 z-10 font-sans">
+                <i class="fa-solid fa-keyboard text-cyan-500 text-3xl animate-bounce"></i>
+                <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Guji halkan si aad u bilowdo qorista...</p>
+            </div>
+
+            <div id="words-wrapper" class="w-full flex flex-wrap gap-x-[1.5px] gap-y-2 text-xl md:text-2xl text-slate-400 dark:text-slate-600 select-none font-mono tracking-wide">
+                </div>
+        </div>
+
+        <div class="flex justify-center">
+            <button id="reset-btn" class="px-8 py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-xl transition-all duration-300 shadow-md shadow-cyan-500/20 hover:scale-105 flex items-center gap-2 group">
+                <i class="fa-solid fa-rotate-right group-hover:rotate-180 transition-transform duration-500"></i> Jumlad Cusub (Restart)
+            </button>
+        </div>
+
+        <section class="mt-4">
+            <div class="flex items-center gap-2 mb-4 px-1">
+                <i class="fa-solid fa-chart-line text-fuchsia-500"></i>
+                <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Taariikhda Natiijooyinka (Saved Logs)</h2>
+            </div>
+            <div class="bg-white dark:bg-[#0f172a]/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm dark:backdrop-blur-sm">
+                <table class="w-full text-left text-sm font-sans">
+                    <thead class="bg-slate-100 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-bold">
+                        <tr>
+                            <th class="px-6 py-4.5">Waqtiga La Qaladay</th>
+                            <th class="px-6 py-4.5">Speed (WPM)</th>
+                            <th class="px-6 py-4.5">Accuracy</th>
+                            <th class="px-6 py-4.5">Errors</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-rows" class="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono text-slate-700 dark:text-slate-300">
+                        </tbody>
+                </table>
+                <div id="no-history" class="text-center py-10 text-slate-400 dark:text-slate-600 text-sm italic font-sans">
+                    Weli ma jiro wax natiijo ah oo la kaydiyey. Samee test si uu halkan ugu soo baxo!
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="result-modal" class="fixed inset-0 bg-slate-950/40 dark:bg-black/50 backdrop-blur-md hidden justify-center items-center p-4 z-50 transition-all duration-500 opacity-0">
+        <div class="bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-white/10 backdrop-blur-2xl p-8 rounded-3xl max-w-md w-full text-center shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center text-2xl mx-auto mb-4 animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-fuchsia-500 mb-6">Natiijo Casri Ah!</h2>
+            
+            <div class="space-y-4 mb-6 font-medium text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                    <span>Xawaaraha (WPM):</span>
+                    <span id="final-wpm" class="font-black text-xl text-cyan-500 dark:text-cyan-400 font-mono">0</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                    <span>Saxnaanta (Accuracy):</span>
+                    <span id="final-accuracy" class="font-black text-xl text-emerald-500 dark:text-emerald-400 font-mono">0%</span>
+                </div>
+                <div class="flex justify-between pb-1">
+                    <span>Khalaadaadka (Errors):</span>
+                    <span id="final-errors" class="font-black text-xl text-rose-500 font-mono">0</span>
+                </div>
+            </div>
+
+            <button id="close-modal-btn" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-fuchsia-500 text-white font-bold rounded-xl hover:opacity-95 transition-opacity shadow-lg shadow-blue-500/20">
+                Xir & Bilaaw Jumlad Cusub
+            </button>
+        </div>
+    </div>
+
+    <footer class="text-center py-6 text-xs text-slate-400 dark:text-slate-600 border-t border-slate-200 dark:border-slate-900 bg-white dark:bg-[#070b13] transition-colors duration-300">
+        <p>&copy; 2026 GLOWTYPE Engine Enterprise. All rights preserved.</p>
+    </footer>
+
+    <script>
+        const paragraphsBank = [
+            "javascript iyo tailwind css waa labo aaladood oo aad u awood badan marka la dhisayo mareegaha casriga ah",
+            "horumariyaha jecel hal-abuurka wuxuu maalin kasta barta xirfado cusub si uu u xaliyo dhibaatooyinka adag",
+            "tijaabinta xawaaraha qoraalka waxay kaa caawineysaa inaad si dhakhso leh u qorto xogta adigoon eegin keyboard-ka",
+            "naqshadaynta quruxda badan ee mareegta waxay soo jiidataa indhaha isticmaalaha waxayna siisaa dareen raaxo leh",
+            "nidaamka kaydinta localstorage wuxuu ka caawiyaa browser-ka inuu xogta xajiyo xataa haddii bogga la refresh gareeyo",
+            "xawaaraha qoraalka sareeya wuxuu muujiyaa sida maskaxda iyo gacmaha horumariyuhu u wadashaqayn karaan",
+            "isticmaalka dark mode wuxuu badbaadiyaa indhaha isticmaalaha xilliyada habeenkii ah asagoo yareynaya iftiinka buluugga ah"
+        ];
+
+        const TIMER_LIMIT = 30;
+        let timeLeft = TIMER_LIMIT;
+        let timerInterval = null;
+        let isTestRunning = false;
+
+        let charIndex = 0;
+        let errors = 0;
+        let totalTypedCharacters = 0;
+        let correctCharactersCount = 0;
+
+        const typingInput = document.getElementById('typing-input');
+        const typingZone = document.getElementById('typing-zone');
+        const wordsWrapper = document.getElementById('words-wrapper');
+        const clickOverlay = document.getElementById('click-overlay');
+        const timerLabel = document.getElementById('timer-label');
+        const liveWpm = document.getElementById('live-wpm');
+        const accuracyLabel = document.getElementById('accuracy-label');
+        const errorsLabel = document.getElementById('errors-label');
+        const resetBtn = document.getElementById('reset-btn');
+
+        const resultModal = document.getElementById('result-modal');
+        const modalBox = resultModal.querySelector('div');
+        const finalWpm = document.getElementById('final-wpm');
+        const finalAccuracy = document.getElementById('final-accuracy');
+        const finalErrors = document.getElementById('final-errors');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        // App Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            initAppTheme(); 
+            startNewArenaTest(); 
+            renderScoreHistoryTable(); 
+
+            typingZone.addEventListener('click', () => {
+                typingInput.focus();
+                clickOverlay.classList.add('opacity-0', 'pointer-events-none');
+            });
+
+            clickOverlay.addEventListener('click', () => {
+                typingInput.focus();
+                clickOverlay.classList.add('opacity-0', 'pointer-events-none');
+            });
+
+            typingInput.addEventListener('input', processingTypingLogic);
+            resetBtn.addEventListener('click', startNewArenaTest);
+            closeModalBtn.addEventListener('click', startNewArenaTest);
+            themeToggle.addEventListener('click', toggleThemeMode);
+        });
+
+        function startNewArenaTest() {
+            clearInterval(timerInterval);
+            timeLeft = TIMER_LIMIT;
+            isTestRunning = false;
+            charIndex = 0;
+            errors = 0;
+            totalTypedCharacters = 0;
+            correctCharactersCount = 0;
+            typingInput.value = "";
+
+            timerLabel.textContent = `${timeLeft}s`;
+            liveWpm.textContent = "0";
+            accuracyLabel.textContent = "100%";
+            errorsLabel.textContent = "0";
+
+            const randomPhrase = paragraphsBank[Math.floor(Math.random() * paragraphsBank.length)];
+            wordsWrapper.innerHTML = "";
+
+            randomPhrase.split("").forEach((char, idx) => {
+                const span = document.createElement("span");
+                span.textContent = char;
+                span.className = "transition-all duration-150 ease-out font-mono text-slate-400 dark:text-slate-600";
+                if(idx === 0) span.classList.add("current-cursor");
+                wordsWrapper.appendChild(span);
+            });
+
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex', 'opacity-100');
+            modalBox.classList.add('scale-95');
+            clickOverlay.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function processingTypingLogic() {
+            const spans = wordsWrapper.querySelectorAll('span');
+            const inputChars = typingInput.value.split("");
+
+            if (timeLeft <= 0 || charIndex >= spans.length) return;
+
+            if (!isTestRunning && inputChars.length > 0) {
+                isTestRunning = true;
+                startCountdownClock();
+            }
+
+            if (inputChars.length < charIndex) {
+                charIndex--;
+                spans[charIndex].className = "transition-all duration-150 ease-out font-mono text-slate-400 dark:text-slate-600";
+                spans.forEach(s => s.classList.remove('current-cursor'));
+                spans[charIndex].classList.add('current-cursor');
+                return;
+            }
+
+            const currentSpan = spans[charIndex];
+            const userChar = inputChars[inputChars.length - 1];
+
+            if (currentSpan && userChar != null) {
+                totalTypedCharacters++;
+                currentSpan.classList.remove('current-cursor');
+
+                if (userChar === currentSpan.textContent) {
+                    correctCharactersCount++;
+                    currentSpan.className = "text-emerald-500 dark:text-emerald-400 [text-shadow:0_0_10px_rgba(52,211,153,0.5)] font-mono font-bold transition-all duration-150";
+                } else {
+                    errors++;
+                    currentSpan.className = "text-rose-500 bg-rose-500/10 rounded [text-shadow:0_0_10px_rgba(244,63,94,0.5)] font-mono font-bold transition-all duration-150";
+                }
+
+                charIndex++;
+                errorsLabel.textContent = errors;
+                calculateInstantMetrics();
+
+                if (charIndex < spans.length) {
+                    spans[charIndex].classList.add('current-cursor');
+                } else {
+                    terminateTypingSession();
+                }
+            }
+        }
+
+        function calculateInstantMetrics() {
+            const timeSpent = (TIMER_LIMIT - timeLeft) / 60 || 0.01;
+            const currentWpm = Math.round((correctCharactersCount / 5) / timeSpent) || 0;
+            liveWpm.textContent = currentWpm >= 0 ? currentWpm : 0;
+
+            const currentAccuracy = Math.round((correctCharactersCount / totalTypedCharacters) * 100) || 100;
+            accuracyLabel.textContent = `${currentAccuracy}%`;
+        }
+
+        function startCountdownClock() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerLabel.textContent = `${timeLeft}s`;
+                calculateInstantMetrics();
+
+                if (timeLeft <= 0) {
+                    terminateTypingSession();
+                }
+            }, 1000);
+        }
+
+        function terminateTypingSession() {
+            clearInterval(timerInterval);
+            typingInput.blur();
+
+            const finalWpmVal = parseInt(liveWpm.textContent);
+            const finalAccVal = parseInt(accuracyLabel.textContent);
+
+            finalWpm.textContent = finalWpmVal;
+            finalAccuracy.textContent = `${finalAccVal}%`;
+            finalErrors.textContent = errors;
+
+            const entryRecord = {
+                timestamp: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                wpm: finalWpmVal,
+                accuracy: finalAccVal,
+                errorsCount: errors
+            };
+
+            storeScoreInLocalStorage(entryRecord);
+            renderScoreHistoryTable();
+
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+            setTimeout(() => {
+                resultModal.classList.add('opacity-100');
+                modalBox.classList.remove('scale-95');
+                modalBox.classList.add('scale-100');
+            }, 50);
+        }
+
+        function storeScoreInLocalStorage(item) {
+            let history = JSON.parse(localStorage.getItem('typing_arena_logs')) || [];
+            history.unshift(item);
+            history = history.slice(0, 5);
+            localStorage.setItem('typing_arena_logs', JSON.stringify(history));
+        }
+
+        function renderScoreHistoryTable() {
+            const logs = JSON.parse(localStorage.getItem('typing_arena_logs')) || [];
+            const noHistoryText = document.getElementById('no-history');
+            historyRows.innerHTML = "";
+
+            if (logs.length === 0) {
+                noHistoryText.classList.remove('hidden');
+                return;
+            }
+
+            noHistoryText.classList.add('hidden');
+
+            logs.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-100/50 dark:hover:bg-slate-900/40 transition-colors border-b border-slate-200 dark:border-slate-800/40 text-xs md:text-sm";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 text-slate-400 dark:text-slate-500">${log.timestamp}</td>
+                    <td class="px-6 py-4 font-bold text-slate-900 dark:text-slate-200">${log.wpm} <span class="text-[10px] text-slate-400 font-normal">WPM</span></td>
+                    <td class="px-6 py-4 font-bold text-emerald-500">${log.accuracy}%</td>
+                    <td class="px-6 py-4 text-rose-500 font-semibold">${log.errorsCount}</td>
+                `;
+                historyRows.appendChild(tr);
+            });
+        }
+
+        function initAppTheme() {
+            const savedTheme = localStorage.getItem('app_theme_mode') || 'dark';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-lg text-cyan-400";
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-lg text-slate-600";
+            }
+        }
+
+        function toggleThemeMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-lg text-slate-600";
+                localStorage.setItem('app_theme_mode', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-lg text-cyan-400";
+                localStorage.setItem('app_theme_mode', 'dark');
+            }
+        }
+    </script>
+</body>
+</html>
